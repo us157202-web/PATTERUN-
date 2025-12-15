@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PATTERUN:</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* [공통 디자인 변수] */
+        :root {
+            --bg-color: #f2f2f2;
+            --canvas-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --accent-color: #c92a2a;
+            --ui-line: #d1d1d1;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* [헤더] */
+        header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 50px;
+            z-index: 10;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            position: absolute;
+            left: 50px;
+            cursor: pointer;
+        }
+
+        .logo img {
+            height: 120px;
+            width: auto;
+            display: block;
+        }
+
+        nav {
+            display: flex;
+            gap: 40px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #999;
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        /* [메인 레이아웃] */
+        main {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 0 40px;
+            overflow: hidden;
+        }
+
+        /* [캔버스 래퍼 - 중앙 정렬 및 배경색 수정] */
+        #canvas-wrapper {
+            width: 70vh;
+            height: 70vh;
+            background: var(--canvas-bg);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #eee;
+        }
+
+        canvas {
+            display: block;
+            background: var(--canvas-bg);
+            cursor: crosshair;
+        }
+
+        /* [컨트롤러] */
+        #controls {
+            width: 200px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            /* 간격 유지 */
+            height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        #controls::-webkit-scrollbar {
+            width: 0;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        .value-display {
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-color);
+        }
+
+        /* Slider */
+        .range-container {
+            height: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 1px;
+            background: var(--text-color);
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            margin-top: -5.5px;
+            transition: transform 0.2s;
+            box-shadow: 0 0 0 4px rgba(201, 42, 42, 0.1);
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Color */
+        .color-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-family: monospace;
+            border-bottom: 1px solid var(--ui-line);
+            padding-bottom: 8px;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid #ddd;
+            border-radius: 50%;
+        }
+
+        /* Select Box */
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--text-color);
+            border-radius: 0;
+            padding: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-color);
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 8px auto;
+        }
+
+        /* [버튼 공통 스타일] */
+        button {
+            margin-top: 10px;
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--text-color);
+            padding: 14px 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: var(--text-color);
+            color: #fff;
+        }
+
+        /* 확정 버튼 */
+        #addBtn {
+            margin-top: auto;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        #addBtn.active {
+            opacity: 1;
+            pointer-events: auto;
+            background: var(--text-color);
+            border-color: var(--text-color);
+            color: #fff;
+        }
+
+        #addBtn.active:hover {
+            opacity: 0.9;
+        }
+
+        /* 저장 버튼 */
+        #saveBtn {
+            margin-top: 10px;
+            border-color: var(--ui-line);
+            color: #666;
+        }
+
+        #saveBtn:hover {
+            border-color: var(--text-color);
+            background: var(--text-color);
+            color: #fff;
+        }
+
+        /* 공간 확보용 더미 */
+        .interaction-guide-placeholder {
+            height: 10px;
+        }
+
+        .meta-info {
+            margin-top: auto;
+            font-size: 10px;
+            color: #bbb;
+            line-height: 1.6;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo"><img src="logo.png" alt="PATTERUN: Logo"></a>
+        <nav>
+            <a href="stripe.html">STRIPE</a>
+            <a href="check.html">CHECK</a>
+            <a href="dot.html">DOT</a>
+            <a href="noise.html">NOISE</a>
+            <a href="symmetry.html" class="active">SYMMETRY</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="canvas-wrapper">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div id="controls">
+            <div class="interaction-guide-placeholder"></div>
+
+            <div class="control-item">
+                <div class="label-row">
+                    <label>SYMMETRY</label>
+                    <span class="value-display" id="symCountValue">6</span>
+                </div>
+                <div class="range-container">
+                    <input type="range" id="symCountInput" min="2" max="16" value="6">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <label>SHAPE</label>
+                <select id="shapeSelect">
+                    <option value="circle">Circle</option>
+                    <option value="square">Square</option>
+                    <option value="triangle">Triangle</option>
+                    <option value="pentagon">Pentagon</option>
+                </select>
+            </div>
+
+            <div class="control-item">
+                <div class="label-row">
+                    <label>SIZE</label>
+                    <span class="value-display" id="sizeValue">40px</span>
+                </div>
+                <div class="range-container">
+                    <input type="range" id="sizeInput" min="10" max="200" value="40">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <label>COLOR</label>
+                <div class="color-display">
+                    <span id="colorHex">#C92A2A</span>
+                    <input type="color" id="colorInput" value="#c92a2a">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="label-row">
+                    <label>OPACITY</label>
+                    <span class="value-display" id="opacityValue">100%</span>
+                </div>
+                <div class="range-container">
+                    <input type="range" id="opacityInput" min="0" max="100" value="100">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <label>BLEND MODE</label>
+                <select id="blendMode">
+                    <option value="multiply">Multiply</option>
+                    <option value="screen">Screen</option>
+                    <option value="overlay">Overlay</option>
+                    <option value="difference">Difference</option>
+                    <option value="normal">Normal</option>
+                </select>
+            </div>
+
+            <button id="addBtn">ADD SYMMETRY</button>
+            <button id="saveBtn">SAVE PATTERUN</button>
+
+            <div class="meta-info">
+                © 2025 PATTERUN<br>
+                Symmetry Studio
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // ★ Firebase 설정
+        const firebaseConfig = {
+            apiKey: "AIzaSyAMEXMxGNMVFX0QW53ogy4Yey_r2m8EHR4",
+            authDomain: "patterun-84af1.firebaseapp.com",
+            projectId: "patterun-84af1",
+            storageBucket: "patterun-84af1.firebasestorage.app",
+            messagingSenderId: "250596466240",
+            appId: "1:250596466240:web:d7f643db9858b3fea1c9a5",
+            measurementId: "G-KJJB0M20GJ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const symCountInput = document.getElementById('symCountInput');
+        const symCountValue = document.getElementById('symCountValue');
+        const shapeSelect = document.getElementById('shapeSelect');
+        const sizeInput = document.getElementById('sizeInput');
+        const sizeValue = document.getElementById('sizeValue');
+        const colorInput = document.getElementById('colorInput');
+        const colorHex = document.getElementById('colorHex');
+        // ★ 추가된 변수
+        const opacityInput = document.getElementById('opacityInput');
+        const opacityValue = document.getElementById('opacityValue');
+
+        const blendSelect = document.getElementById('blendMode');
+        const addBtn = document.getElementById('addBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // 캔버스 크기 (정사각형 고정)
+        const CANVAS_SIZE = 1000;
+
+        let mouseX = 0;
+        let mouseY = 0;
+        let isMouseOver = false;
+
+        let lockedPoint = null;
+
+        // ★ 서버 데이터 배열
+        let serverSymmetries = [];
+
+        // 5. Firebase 데이터 수신 ("symmetries" 컬렉션)
+        const q = query(collection(db, "symmetries"), orderBy("timestamp"));
+
+        onSnapshot(q, (snapshot) => {
+            serverSymmetries = [];
+            snapshot.forEach((doc) => {
+                serverSymmetries.push(doc.data());
+            });
+            draw();
+        });
+
+        // -----------------------------------------------------------
+        // 6. 이벤트 및 로직
+        // -----------------------------------------------------------
+
+        canvas.addEventListener('mousemove', (e) => {
+            isMouseOver = true;
+            if (lockedPoint === null) {
+                updateMousePos(e);
+            }
+            draw();
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (lockedPoint === null) {
+                isMouseOver = false;
+            }
+            draw();
+        });
+
+        canvas.addEventListener('click', (e) => {
+            updateMousePos(e);
+            lockedPoint = { x: mouseX, y: mouseY };
+            addBtn.classList.add('active');
+            draw();
+        });
+
+        function updateMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            mouseX = (e.clientX - rect.left) * scaleX;
+            mouseY = (e.clientY - rect.top) * scaleY;
+        }
+
+        // ★ [수정됨] ADD 버튼 -> Firebase 저장
+        addBtn.addEventListener('click', async () => {
+            if (lockedPoint === null) return;
+
+            const newItem = {
+                x: lockedPoint.x,
+                y: lockedPoint.y,
+                symCount: Number(symCountInput.value),
+                shape: shapeSelect.value,
+                size: Number(sizeInput.value),
+                color: colorInput.value,
+                blend: blendSelect.value,
+                // ★ 추가: 오퍼시티 저장
+                opacity: Number(opacityInput.value) / 100,
+                timestamp: Date.now()
+            };
+
+            try {
+                await addDoc(collection(db, "symmetries"), newItem);
+                lockedPoint = null;
+                addBtn.classList.remove('active');
+                draw();
+            } catch (e) {
+                console.error("Error adding document: ", e);
+            }
+        });
+
+        saveBtn.addEventListener('click', () => {
+            saveHighQuality();
+        });
+
+        // UI 업데이트
+        function updatePreview() { draw(); }
+
+        symCountInput.addEventListener('input', (e) => {
+            symCountValue.innerText = e.target.value;
+            updatePreview();
+        });
+
+        sizeInput.addEventListener('input', (e) => {
+            sizeValue.innerText = e.target.value + 'px';
+            updatePreview();
+        });
+
+        colorInput.addEventListener('input', (e) => {
+            colorHex.innerText = e.target.value.toUpperCase();
+            updatePreview();
+        });
+
+        // ★ 추가: 오퍼시티 이벤트
+        opacityInput.addEventListener('input', (e) => {
+            opacityValue.innerText = e.target.value + '%';
+            updatePreview();
+        });
+
+        shapeSelect.addEventListener('change', () => { updatePreview(); });
+        blendSelect.addEventListener('change', () => { updatePreview(); });
+
+        // -----------------------------------------------------------
+        // 2. 그리기 로직 (회전 대칭)
+        // -----------------------------------------------------------
+
+        function initCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const size = Math.min(wrapper.clientWidth, wrapper.clientHeight);
+
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.width = size + 'px';
+            canvas.style.height = size + 'px';
+
+            canvas.style.cursor = 'crosshair';
+            draw();
+        }
+        window.addEventListener('resize', initCanvas);
+
+        // 도형 그리기 헬퍼
+        function drawShape(ctx, shape, x, y, size) {
+            ctx.beginPath();
+            if (shape === 'circle') {
+                ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+            } else if (shape === 'square') {
+                ctx.rect(x - size / 2, y - size / 2, size, size);
+            } else {
+                const sides = (shape === 'triangle') ? 3 : 5;
+                const radius = size / 2;
+                for (let i = 0; i < sides; i++) {
+                    const angle = (i * 2 * Math.PI / sides) - (Math.PI / 2);
+                    const px = x + radius * Math.cos(angle);
+                    const py = y + radius * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+            }
+            ctx.fill();
+        }
+
+        // 대칭 로직
+        function drawSymmetry(ctx, cx, cy, layer, dpr) {
+            const count = layer.symCount;
+            const angleStep = (2 * Math.PI) / count;
+
+            const targetX = layer.x / dpr;
+            const targetY = layer.y / dpr;
+
+            const relX = targetX - cx;
+            const relY = targetY - cy;
+            const radius = Math.sqrt(relX * relX + relY * relY);
+            const startAngle = Math.atan2(relY, relX);
+
+            for (let i = 0; i < count; i++) {
+                const angle = startAngle + (angleStep * i);
+                const px = cx + radius * Math.cos(angle);
+                const py = cy + radius * Math.sin(angle);
+
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(angle); // 중심을 향해 회전
+                drawShape(ctx, layer.shape, 0, 0, layer.size);
+                ctx.restore();
+            }
+        }
+
+        // 가이드라인 그리기 (화면용)
+        function drawGuides(ctx, cx, cy, count) {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1; // 가이드라인은 항상 불투명
+            ctx.strokeStyle = '#eee';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+
+            const maxRadius = Math.max(cx, cy) * 1.5;
+            const angleStep = (2 * Math.PI) / count;
+
+            ctx.beginPath();
+            for (let i = 0; i < count; i++) {
+                const angle = angleStep * i;
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + maxRadius * Math.cos(angle), cy + maxRadius * Math.sin(angle));
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const previewSym = Number(symCountInput.value);
+            const previewShape = shapeSelect.value;
+            const previewSize = Number(sizeInput.value);
+            const previewColor = colorInput.value;
+            const currentBlend = blendSelect.value;
+            // ★ 추가: 현재 오퍼시티
+            const currentOpacity = Number(opacityInput.value) / 100;
+            const dpr = window.devicePixelRatio || 1;
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const logicalSize = canvas.width / dpr;
+            const cx = logicalSize / 2;
+            const cy = logicalSize / 2;
+
+            // 배경 흰색
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, logicalSize, logicalSize);
+
+            // 가이드라인 그리기
+            drawGuides(ctx, cx, cy, previewSym);
+
+            // 1. 저장된 레이어 (서버 데이터)
+            serverSymmetries.forEach(layer => {
+                ctx.globalCompositeOperation = layer.blend || 'multiply';
+                // ★ 추가: 저장된 오퍼시티 적용
+                ctx.globalAlpha = (layer.opacity !== undefined) ? layer.opacity : 1;
+                ctx.fillStyle = layer.color;
+                drawSymmetry(ctx, cx, cy, layer, dpr);
+            });
+
+            // 2. 프리뷰
+            if (isMouseOver || lockedPoint !== null) {
+                const targetX = (lockedPoint !== null) ? lockedPoint.x : mouseX;
+                const targetY = (lockedPoint !== null) ? lockedPoint.y : mouseY;
+
+                ctx.globalCompositeOperation = currentBlend;
+                // ★ 추가: 프리뷰 오퍼시티 적용
+                ctx.globalAlpha = currentOpacity;
+                ctx.fillStyle = previewColor;
+
+                const previewLayer = {
+                    x: targetX, y: targetY,
+                    symCount: previewSym,
+                    shape: previewShape,
+                    size: previewSize
+                };
+
+                drawSymmetry(ctx, cx, cy, previewLayer, dpr);
+
+                // UI 요소 (테두리, 중심점) 복구
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1;
+
+                // 중심점 표시
+                ctx.beginPath();
+                ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#ccc';
+                ctx.fill();
+
+                // 테두리 (확정 대기중일 때만 원본 위치 표시)
+                if (lockedPoint !== null) {
+                    ctx.strokeStyle = '#c92a2a'; // Accent color
+                    ctx.lineWidth = 2;
+
+                    const lx = targetX / dpr;
+                    const ly = targetY / dpr;
+
+                    ctx.strokeRect(lx - previewSize / 2, ly - previewSize / 2, previewSize, previewSize);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // 고화질 저장
+        function saveHighQuality() {
+            const exportCanvas = document.createElement('canvas');
+            const targetSize = 4000; // 고화질
+            exportCanvas.width = targetSize;
+            exportCanvas.height = targetSize;
+            const exCtx = exportCanvas.getContext('2d');
+
+            const dpr = window.devicePixelRatio || 1;
+            const logicalSize = canvas.width / dpr;
+            const finalScale = targetSize / logicalSize;
+
+            const cx = targetSize / 2;
+            const cy = targetSize / 2;
+
+            exCtx.fillStyle = '#ffffff';
+            exCtx.fillRect(0, 0, targetSize, targetSize);
+
+            // 저장 시에는 가이드라인 그리지 않음
+
+            serverSymmetries.forEach(layer => {
+                exCtx.globalCompositeOperation = layer.blend || 'multiply';
+                // ★ 추가: 저장 시에도 오퍼시티 적용
+                exCtx.globalAlpha = (layer.opacity !== undefined) ? layer.opacity : 1;
+                exCtx.fillStyle = layer.color;
+
+                const count = layer.symCount;
+                const angleStep = (2 * Math.PI) / count;
+
+                const origCx = logicalSize / 2;
+                const origCy = logicalSize / 2;
+                const origX = layer.x / dpr;
+                const origY = layer.y / dpr;
+
+                const relX = origX - origCx;
+                const relY = origY - origCy;
+
+                const radius = Math.sqrt(relX * relX + relY * relY) * finalScale;
+                const size = layer.size * finalScale;
+                const startAngle = Math.atan2(relY, relX);
+
+                for (let i = 0; i < count; i++) {
+                    const angle = startAngle + (angleStep * i);
+                    const px = cx + radius * Math.cos(angle);
+                    const py = cy + radius * Math.sin(angle);
+
+                    exCtx.save();
+                    exCtx.translate(px, py);
+                    exCtx.rotate(angle);
+
+                    exCtx.beginPath();
+                    if (layer.shape === 'circle') {
+                        exCtx.arc(0, 0, size / 2, 0, Math.PI * 2);
+                    } else if (layer.shape === 'square') {
+                        exCtx.rect(-size / 2, -size / 2, size, size);
+                    } else {
+                        const sides = (layer.shape === 'triangle') ? 3 : 5;
+                        const r = size / 2;
+                        for (let k = 0; k < sides; k++) {
+                            const a = (k * 2 * Math.PI / sides) - (Math.PI / 2);
+                            const sx = r * Math.cos(a);
+                            const sy = r * Math.sin(a);
+                            if (k === 0) exCtx.moveTo(sx, sy);
+                            else exCtx.lineTo(sx, sy);
+                        }
+                        exCtx.closePath();
+                    }
+                    exCtx.fill();
+                    exCtx.restore();
+                }
+            });
+
+            const link = document.createElement('a');
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+            link.download = `patterun_symmetry_${timestamp}.png`;
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        initCanvas();
+    </script>
+</body>
+
+</html>

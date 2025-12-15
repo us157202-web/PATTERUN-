@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PATTERUN:</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* [공통 디자인 변수] - Check 페이지와 통일 */
+        :root {
+            --bg-color: #f2f2f2;
+            --canvas-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --accent-color: #c92a2a;
+            --ui-line: #d1d1d1;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* [헤더] */
+        header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 50px;
+            z-index: 10;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            position: absolute;
+            left: 50px;
+            cursor: pointer;
+        }
+
+        .logo img {
+            height: 120px;
+            /* 헤더 높이가 60px이므로 적절한 크기(예: 30px)로 설정하세요. */
+            width: auto;
+            /* 비율 유지 */
+            display: block;
+        }
+
+
+        nav {
+            display: flex;
+            gap: 40px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #999;
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        /* [메인 레이아웃] */
+        main {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 0 40px;
+            overflow: hidden;
+        }
+
+        /* [캔버스 래퍼] - 스크롤 활성화 */
+        #canvas-wrapper {
+            width: 75vw;
+            height: 70vh;
+            min-width: 600px;
+            max-width: 1400px;
+            background: #e5e5e5;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow-x: auto;
+            /* 가로 스크롤 */
+            overflow-y: hidden;
+        }
+
+        #canvas-wrapper::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        #canvas-wrapper::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        #canvas-wrapper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #canvas-wrapper::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        canvas {
+            display: block;
+            background: var(--canvas-bg);
+        }
+
+        /* [컨트롤러] - ★ 수정됨: 캔버스 높이에 맞춰 꽉 차게 배치 */
+        #controls {
+            width: 200px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            /* 간격을 50px에서 20px로 줄여 상단을 정돈 */
+            height: 70vh;
+            /* 캔버스 높이와 동일 */
+            overflow-y: auto;
+            padding-right: 10px;
+            /* padding-bottom: 5px; */
+        }
+
+        #controls::-webkit-scrollbar {
+            width: 0;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        .value-display {
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-color);
+        }
+
+        /* 슬라이더 */
+        .range-container {
+            height: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 1px;
+            background: var(--text-color);
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            margin-top: -5.5px;
+            transition: transform 0.2s;
+            box-shadow: 0 0 0 4px rgba(201, 42, 42, 0.1);
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 컬러 */
+        .color-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-family: monospace;
+            border-bottom: 1px solid var(--ui-line);
+            padding-bottom: 8px;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid #ddd;
+            border-radius: 50%;
+        }
+
+        /* 버튼 */
+        button {
+            margin-top: 10px;
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--text-color);
+            padding: 14px 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: var(--text-color);
+            color: #fff;
+        }
+
+        /* ★ 확정 버튼 수정: 상단 여백을 자동으로 채워 버튼을 바닥으로 밀어냄 */
+        #addBtn {
+            margin-top: auto;
+        }
+
+        /* 저장 버튼 */
+        #saveBtn {
+            margin-top: 10px;
+            /* 버튼 사이 간격 */
+            border-color: var(--ui-line);
+            color: #666;
+        }
+
+        #saveBtn:hover {
+            border-color: var(--text-color);
+            background: var(--text-color);
+            color: #fff;
+        }
+
+        /* 레이아웃 밸런스용 더미 */
+        .interaction-guide-placeholder {
+            height: 10px;
+            margin-bottom: 0;
+            /* 불필요한 마진 제거 */
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo"><img src="logo.png" alt="PATTERUN: Logo"></a>
+        <nav>
+            <a href="stripe.html" class="active">STRIPE</a>
+            <a href="check.html">CHECK</a>
+            <a href="dot.html">DOT</a>
+            <a href="noise.html">NOISE</a>
+            <a href="symmetry.html">SYMMETRY</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="canvas-wrapper">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div id="controls">
+            <div class="interaction-guide-placeholder"></div>
+
+            <div class="control-item">
+                <div class="label-row">
+                    <label>WIDTH</label>
+                    <span class="value-display" id="sizeValue">80px</span>
+                </div>
+                <div class="range-container">
+                    <input type="range" id="sizeInput" min="10" max="200" value="80">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <label>COLOR</label>
+                <div class="color-display">
+                    <span id="colorHex">#C92A2A</span>
+                    <input type="color" id="colorInput" value="#c92a2a">
+                </div>
+            </div>
+
+            <button id="addBtn">ADD PATTERUN</button>
+            <button id="saveBtn">SAVE PATTERUN</button>
+        </div>
+    </main>
+
+    <script type="module">
+        // 1. Firebase 라이브러리 가져오기
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // 2. Firebase 설정 (제공해주신 정보)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAMEXMxGNMVFX0QW53ogy4Yey_r2m8EHR4",
+            authDomain: "patterun-84af1.firebaseapp.com",
+            projectId: "patterun-84af1",
+            storageBucket: "patterun-84af1.firebasestorage.app",
+            messagingSenderId: "250596466240",
+            appId: "1:250596466240:web:d7f643db9858b3fea1c9a5",
+            measurementId: "G-KJJB0M20GJ"
+        };
+
+        // 3. Firebase 초기화
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // 4. 기존 변수 및 로직
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+        const sizeInput = document.getElementById('sizeInput');
+        const sizeValue = document.getElementById('sizeValue');
+        const colorInput = document.getElementById('colorInput');
+        const colorHex = document.getElementById('colorHex');
+        const addBtn = document.getElementById('addBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // ★ localStorage 대신 Firebase 데이터를 담을 배열
+        let serverPatterns = [];
+
+        // 5. Firebase 실시간 데이터 리스너 (onSnapshot)
+        // "stripes" 컬렉션을 바라봅니다.
+        const q = query(collection(db, "stripes"), orderBy("timestamp"));
+
+        onSnapshot(q, (snapshot) => {
+            serverPatterns = []; // 초기화
+            snapshot.forEach((doc) => {
+                serverPatterns.push(doc.data());
+            });
+            // 데이터가 변경될 때마다 다시 그리기 (화면 끝으로 스크롤)
+            draw(true);
+        });
+
+        // 이벤트 리스너
+        sizeInput.addEventListener('input', (e) => {
+            sizeValue.innerText = e.target.value + 'px';
+            draw(false);
+        });
+
+        colorInput.addEventListener('input', (e) => {
+            colorHex.innerText = e.target.value.toUpperCase();
+            draw(false);
+        });
+
+        function resize() {
+            const logicalWidth = wrapper.clientWidth;
+            const logicalHeight = wrapper.clientHeight;
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = logicalWidth * dpr;
+            canvas.height = logicalHeight * dpr;
+            canvas.style.width = logicalWidth + 'px';
+            canvas.style.height = logicalHeight + 'px';
+
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+
+            draw(false);
+        }
+        window.addEventListener('resize', resize);
+
+        function draw(forceScrollToEnd = false) {
+            // ★ getTotalWidth도 serverPatterns 기준으로 계산
+            const logicalWidth = Math.max(wrapper.clientWidth, getTotalWidth());
+            const logicalHeight = wrapper.clientHeight;
+
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== logicalWidth * dpr || canvas.height !== logicalHeight * dpr) {
+                canvas.width = logicalWidth * dpr;
+                canvas.height = logicalHeight * dpr;
+                canvas.style.width = logicalWidth + 'px';
+                canvas.style.height = logicalHeight + 'px';
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr, dpr);
+            }
+
+            ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+            let cursorX = 0;
+
+            // ★ serverPatterns 데이터로 그리기
+            serverPatterns.forEach(pattern => {
+                ctx.fillStyle = pattern.color;
+                ctx.fillRect(cursorX, 0, pattern.width, logicalHeight);
+                cursorX += pattern.width;
+            });
+
+            // 프리뷰 그리기
+            const previewWidth = Number(sizeInput.value);
+            const previewColor = colorInput.value;
+
+            ctx.fillStyle = previewColor;
+            ctx.fillRect(cursorX, 0, previewWidth, logicalHeight);
+
+            // 프리뷰 테두리
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#000';
+            ctx.setLineDash([]);
+            ctx.strokeRect(cursorX + 0.5, 0, previewWidth - 1, logicalHeight);
+
+            // 스크롤 이동
+            const isAtRightEdge = (wrapper.scrollLeft + wrapper.clientWidth >= wrapper.scrollWidth - 10);
+            if (forceScrollToEnd || isAtRightEdge) {
+                requestAnimationFrame(() => {
+                    wrapper.scrollLeft = wrapper.scrollWidth;
+                });
+            }
+        }
+
+        function getTotalWidth() {
+            // ★ serverPatterns 기준 계산
+            const saved = serverPatterns.reduce((sum, p) => sum + p.width, 0);
+            const current = Number(sizeInput.value);
+            return saved + current;
+        }
+
+        // ★ [수정됨] ADD 버튼 클릭 시 -> Firebase에 저장
+        addBtn.addEventListener('click', async () => {
+            try {
+                await addDoc(collection(db, "stripes"), {
+                    width: Number(sizeInput.value),
+                    color: colorInput.value,
+                    timestamp: Date.now() // 정렬용 타임스탬프
+                });
+                // 저장이 완료되면 onSnapshot이 자동으로 draw(true)를 호출합니다.
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                alert("저장 실패!");
+            }
+        });
+
+        // 고화질 저장
+        saveBtn.addEventListener('click', () => {
+            const exportCanvas = document.createElement('canvas');
+            const targetHeight = 4000;
+            const currentHeight = wrapper.clientHeight;
+            const scaleFactor = targetHeight / currentHeight;
+
+            // ★ serverPatterns 사용
+            const totalPatternWidth = serverPatterns.reduce((sum, p) => sum + p.width, 0);
+
+            if (totalPatternWidth === 0) {
+                alert("Add at least one stripe to save.");
+                return;
+            }
+
+            const targetWidth = totalPatternWidth * scaleFactor;
+            exportCanvas.width = targetWidth;
+            exportCanvas.height = targetHeight;
+            const exCtx = exportCanvas.getContext('2d');
+
+            exCtx.fillStyle = '#ffffff';
+            exCtx.fillRect(0, 0, targetWidth, targetHeight);
+
+            let cursorX = 0;
+            // ★ serverPatterns 사용
+            serverPatterns.forEach(pattern => {
+                exCtx.fillStyle = pattern.color;
+                const drawW = pattern.width * scaleFactor;
+                exCtx.fillRect(cursorX, 0, drawW, targetHeight);
+                cursorX += drawW;
+            });
+
+            const link = document.createElement('a');
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+            link.download = `patterun_stripe_${timestamp}.png`;
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+        });
+
+        function init() {
+            resize();
+            // 데이터 로드는 onSnapshot이 담당하므로 별도 로드 로직 제거
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

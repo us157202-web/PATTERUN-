@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PATTERUN:</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* [공통 디자인 변수] */
+        :root {
+            --bg-color: #f2f2f2;
+            --canvas-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --accent-color: #c92a2a;
+            --ui-line: #d1d1d1;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            position: absolute;
+            left: 50px;
+            cursor: pointer;
+            /* 이미지 세로 중앙 정렬 */
+            display: flex;
+            align-items: center;
+            height: 100%;
+            top: 0;
+        }
+
+        .logo img {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        /* 메인 페이지에서는 네비게이션을 숨기거나 최소화할 수 있지만, 
+           일관성을 위해 유지하되 활성화 표시(active)는 뺍니다. */
+        nav {
+            display: flex;
+            gap: 40px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #999;
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        /* [메인 레이아웃] */
+        main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 40px;
+            position: relative;
+        }
+
+        /* 타이틀 영역 */
+        .intro-text {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .intro-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: 3rem;
+            margin: 0 0 10px 0;
+            color: var(--text-color);
+        }
+
+        .intro-text p {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        /* 패턴 선택 그리드 */
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            height: 300px;
+        }
+
+        .pattern-card {
+            background: var(--canvas-bg);
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .pattern-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: var(--text-color);
+        }
+
+        /* 카드 내부 프리뷰 (CSS로 패턴 구현) */
+        .card-preview {
+            flex-grow: 1;
+            width: 100%;
+            background-color: #fff;
+            position: relative;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .pattern-card:hover .card-preview {
+            opacity: 1;
+        }
+
+        /* 각 패턴별 CSS 프리뷰 스타일 */
+        .preview-stripe {
+            background-image: linear-gradient(90deg, var(--text-color) 50%, transparent 50%);
+            background-size: 20px 100%;
+        }
+
+        .preview-check {
+            background-image:
+                linear-gradient(90deg, rgba(0, 0, 0, 0.1) 50%, transparent 50%),
+                linear-gradient(0deg, rgba(0, 0, 0, 0.1) 50%, transparent 50%);
+            background-size: 30px 30px;
+        }
+
+        .preview-dot {
+            background-image: radial-gradient(var(--text-color) 20%, transparent 20%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        .preview-noise {
+            /* 노이즈 효과 (base64 픽셀 혹은 그라디언트 활용) */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.4'/%3E%3C/svg%3E");
+        }
+
+        .preview-symmetry {
+            background:
+                conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(0, 0, 0, 0.1) 45deg, transparent 90deg, rgba(0, 0, 0, 0.1) 135deg, transparent 180deg, rgba(0, 0, 0, 0.1) 225deg, transparent 270deg, rgba(0, 0, 0, 0.1) 315deg);
+        }
+
+        /* 카드 라벨 */
+        .card-label {
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-top: 1px solid var(--ui-line);
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+
+        .pattern-card:hover .card-label {
+            background: var(--text-color);
+            color: #fff;
+            border-top-color: var(--text-color);
+        }
+
+        /* 푸터 */
+        footer {
+            position: absolute;
+            bottom: 30px;
+            font-size: 10px;
+            color: #bbb;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+    </header>
+
+    <main>
+
+        <div class="pattern-grid">
+            <a href="stripe.html" class="stripe">
+                <img src="stripe.png">
+            </a>
+
+            <a href="check.html" class="pattern-card">
+                <div class="card-preview preview-check"></div>
+                <div class="card-label">Check</div>
+            </a>
+
+            <a href="dot.html" class="pattern-card">
+                <div class="card-preview preview-dot"></div>
+                <div class="card-label">Dot</div>
+            </a>
+
+            <a href="noise.html" class="pattern-card">
+                <div class="card-preview preview-noise"></div>
+                <div class="card-label">Noise</div>
+            </a>
+
+            <a href="symmetry.html" class="pattern-card">
+                <div class="card-preview preview-symmetry"></div>
+                <div class="card-label">Symmetry</div>
+            </a>
+        </div>
+
+        <footer>
+            2025 PATTERUN @siudio8
+        </footer>
+    </main>
+
+</body>
+
+</html>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PATTERUN</title>
+    <style>
+        :root {
+            --bg-color: #f2f2f2;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            /* 스크롤 방지 */
+            background-color: var(--bg-color);
+            position: relative;
+            font-family: sans-serif;
+        }
+
+        /* 1. 중앙 로고 */
+        .center-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            /* 아이콘들 뒤에 위치 */
+            pointer-events: none;
+            /* 클릭 방지 */
+        }
+
+        .center-logo img {
+            max-width: 80vw;
+            /* 화면 꽉 차게 */
+            height: auto;
+            display: block;
+        }
+
+        /* 2. 좌측 하단 텍스트 */
+        .bottom-text {
+            position: absolute;
+            bottom: 30px;
+            left: 50px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bottom-text img {
+            width: 320px;
+            /* 텍스트 크기 조절 */
+            height: auto;
+            opacity: 0.8;
+        }
+
+        /* 3. 돌아다니는 패턴 아이콘들 */
+        .floater {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            cursor: pointer;
+            will-change: transform;
+            /* 성능 최적화 */
+        }
+
+        .floater img {
+            width: 120px;
+            /* 아이콘 기본 크기 */
+            height: auto;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+        }
+
+        /* 마우스 올렸을 때 효과 */
+        .floater:hover {
+            z-index: 20;
+        }
+
+        .floater:hover img {
+            transform: scale(1.2);
+            /* 커짐 */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="center-logo">
+        <img src="logo.png" alt="PATTERUN">
+    </div>
+
+    <div class="bottom-text">
+        <img src="text.png" alt="Pattern Text">
+    </div>
+
+    <a href="stripe.html" class="floater" data-speed="0.8">
+        <img src="stripe.png" alt="Stripe">
+    </a>
+
+    <a href="check.html" class="floater" data-speed="1.2">
+        <img src="check.png" alt="Check">
+    </a>
+
+    <a href="dot.html" class="floater" data-speed="0.9">
+        <img src="dot.png" alt="Dot">
+    </a>
+
+    <a href="noise.html" class="floater" data-speed="1.5">
+        <img src="noise.png" alt="Noise">
+    </a>
+
+    <a href="symmetry.html" class="floater" data-speed="1.0">
+        <img src="symmetry.png" alt="Symmetry">
+    </a>
+
+    <script>
+        const floaters = document.querySelectorAll('.floater');
+        const icons = [];
+
+        // 아이콘 초기화 및 객체 생성
+        floaters.forEach((el) => {
+            const speedFactor = parseFloat(el.getAttribute('data-speed'));
+
+            // 랜덤 시작 위치
+            const startX = Math.random() * (window.innerWidth - 150);
+            const startY = Math.random() * (window.innerHeight - 150);
+
+            // 랜덤 방향 및 속도 (-1 ~ 1 사이 값 * 속도계수)
+            const velX = (Math.random() - 0.5) * 2 * speedFactor;
+            const velY = (Math.random() - 0.5) * 2 * speedFactor;
+
+            icons.push({
+                element: el,
+                x: startX,
+                y: startY,
+                vx: velX === 0 ? 1 : velX, // 0이면 안움직이니 최소값 보장
+                vy: velY === 0 ? 1 : velY,
+                width: 120, // CSS width와 맞춰야 함 (대략적)
+                height: 120,
+                isHovered: false
+            });
+
+            // 마우스 오버 시 멈춤 이벤트
+            el.addEventListener('mouseenter', () => {
+                const icon = icons.find(i => i.element === el);
+                if (icon) icon.isHovered = true;
+            });
+            el.addEventListener('mouseleave', () => {
+                const icon = icons.find(i => i.element === el);
+                if (icon) icon.isHovered = false;
+            });
+        });
+
+        function animate() {
+            const screenW = window.innerWidth;
+            const screenH = window.innerHeight;
+
+            icons.forEach(icon => {
+                if (icon.isHovered) return; // 호버 중이면 이동 계산 안함
+
+                // 위치 업데이트
+                icon.x += icon.vx;
+                icon.y += icon.vy;
+
+                // 벽 충돌 감지 (가로)
+                if (icon.x <= 0 || icon.x + icon.width >= screenW) {
+                    icon.vx *= -1; // 방향 반전
+                    // 화면 밖으로 나가는 것 방지 보정
+                    icon.x = Math.max(0, Math.min(icon.x, screenW - icon.width));
+                }
+
+                // 벽 충돌 감지 (세로)
+                if (icon.y <= 0 || icon.y + icon.height >= screenH) {
+                    icon.vy *= -1;
+                    icon.y = Math.max(0, Math.min(icon.y, screenH - icon.height));
+                }
+
+                // CSS 적용
+                icon.element.style.transform = `translate(${icon.x}px, ${icon.y}px)`;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // 창 크기 조절 시 아이콘이 갇히지 않게 처리 (선택사항)
+        window.addEventListener('resize', () => {
+            const screenW = window.innerWidth;
+            const screenH = window.innerHeight;
+            icons.forEach(icon => {
+                if (icon.x > screenW) icon.x = screenW - 150;
+                if (icon.y > screenH) icon.y = screenH - 150;
+            });
+        });
+
+        // 애니메이션 시작
+        animate();
+    </script>
+</body>
+
+</html>
